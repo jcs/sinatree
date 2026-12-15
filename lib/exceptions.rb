@@ -24,6 +24,7 @@ module Rack
       [
         EOFError,
         Rack::QueryParser::InvalidParameterError,
+        Rack::Multipart::BoundaryTooLongError,
         Rack::Multipart::EmptyContentError,
       ].include?(exception.class)
     end
