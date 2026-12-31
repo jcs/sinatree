@@ -134,9 +134,11 @@ class App < Sinatra::Base
   Tilt.prefer Tilt::ErubiTemplate
   Tilt.register Tilt::ErubiTemplate, "html.erb"
 
-  # before every request, store controller for Logger
+  # before every request, store controller for Logger, and reject any request
+  # with invalid utf-8 or null bytes
   before do
     request.current_controller = self.class
+    check_params_encoding!
   end
 
   # return AR connections to the pool after each request so they don't leak
@@ -196,6 +198,33 @@ class App < Sinatra::Base
 
   def flash
     session[:flash] = (session[:flash] || {}).with_indifferent_access
+  end
+
+  def check_params_encoding!
+    params.each do |k,v|
+      check_encoding(k)
+      check_encoding(v)
+    end
+  end
+
+  def check_encoding(v)
+    case v
+    when Hash
+      v.each do |k,x|
+        check_encoding(k)
+        check_encoding(x)
+      end
+    when Array
+      v.each do |x|
+        check_encoding(x)
+      end
+    when String
+      if !v.valid_encoding?
+        raise Sinatra::BadRequest, "invalid utf-8 in params"
+      elsif v.include?(0.chr)
+        raise Sinatra::BadRequest, "null byte in params"
+      end
+    end
   end
 
   def logger
