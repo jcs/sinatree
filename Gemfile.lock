@@ -53,7 +53,7 @@ GEM
       timeout
     net-smtp (0.5.1)
       net-protocol
-    nio4r (2.7.5)
+    nio4r (2.8.1)
     pp (0.6.3)
       prettyprint
     prettyprint (0.2.0)
@@ -61,7 +61,7 @@ GEM
     psych (5.5.0)
       date
       stringio
-    puma (7.2.1)
+    puma (7.2.3)
       nio4r (~> 2.0)
     rack (3.2.9)
     rack-protection (4.2.2)
